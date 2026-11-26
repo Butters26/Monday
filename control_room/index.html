@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mercy Control Room</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="orb" id="orb"></div>
+    <div>
+      <h1>Mercy</h1>
+      <div class="sub">control room · everything here comes from her live trace</div>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><span id="st-daemon" class="pill">checking…</span><label>her process</label></div>
+    <div class="stat"><b id="st-lobes">–</b><label>lobes</label></div>
+    <div class="stat"><b id="st-turns">0</b><label>turns</label></div>
+    <div class="stat"><b id="st-msgs">0</b><label>messages</label></div>
+    <div class="stat"><b id="st-rate">0</b><label>msgs / s</label></div>
+    <div class="stat bad"><b id="st-problems">0</b><label>problems</label></div>
+  </div>
+</header>
+
+<main class="room">
+  <!-- CHAT -->
+  <section class="panel chat">
+    <div class="panel-h"><h2>Talk to her</h2><span class="hint">click “why” under a reply to see how she got there</span></div>
+    <div id="log" class="log"></div>
+    <form id="say" class="say" autocomplete="off">
+      <input id="text" placeholder="Talk to Mercy…" maxlength="2000">
+      <button type="submit">Send</button>
+    </form>
+  </section>
+
+  <!-- BRAIN -->
+  <section class="panel brain">
+    <div class="panel-h"><h2>Her brain, live</h2>
+      <div class="legend">
+        <span><i class="dot ok"></i>handled</span>
+        <span><i class="dot empty"></i>empty</span>
+        <span><i class="dot warn"></i>not understood / no answer</span>
+        <span><i class="dot bad"></i>crashed</span>
+      </div>
+    </div>
+    <svg id="map" viewBox="-580 -420 1160 840" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="focusbar" id="focusbar"><span class="k">focus</span><span id="focus-on" class="v">— nothing yet —</span></div>
+  </section>
+
+  <!-- SIDE -->
+  <aside class="side">
+    <section class="panel card">
+      <div class="panel-h"><h2>Attention</h2></div>
+      <div id="attn" class="attn empty-note">No focus recorded yet.</div>
+    </section>
+    <section class="panel card">
+      <div class="panel-h"><h2>Feeling</h2><span class="hint">from her emotion lobe’s bids</span></div>
+      <div id="feel" class="feel empty-note">No feeling reported yet.</div>
+    </section>
+    <section class="panel card">
+      <div class="panel-h"><h2>Last decision</h2></div>
+      <div id="decide" class="decide empty-note">No decision yet.</div>
+    </section>
+    <section class="panel card grow">
+      <div class="panel-h tabs">
+        <button class="tab on" data-tab="problems">Problems <b id="tab-problems">0</b></button>
+        <button class="tab" data-tab="thoughts">Thoughts <b id="tab-thoughts">0</b></button>
+        <button class="tab" data-tab="feed">Raw feed</button>
+      </div>
+      <div id="pane-problems" class="pane list"><div class="empty-note">No problems in this run.</div></div>
+      <div id="pane-thoughts" class="pane list hidden"><div class="empty-note">No thoughts yet.</div></div>
+      <div id="pane-feed" class="pane list feed hidden"></div>
+    </section>
+  </aside>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
