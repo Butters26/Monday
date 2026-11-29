@@ -118,9 +118,74 @@ def _line(record: dict, everything: bool) -> str:
     return ""
 
 
+class _Show:
+    """How the lines reach you. On GitHub, what is said to her and what she
+    says back stand out on their own, and everything her lobes do in between
+    is folded underneath (click it to open it), live as it happens."""
+
+    def __init__(self) -> None:
+        self.github = bool(os.environ.get("GITHUB_ACTIONS"))
+        self.folded = False
+        self.turn = 0
+        self.counts: dict = {}
+        self.problems: list = []
+
+    def _fold(self, title: str) -> None:
+        if self.github and not self.folded:
+            print(f"::group::{title}", flush=True)
+            self.folded = True
+
+    def _unfold(self) -> None:
+        if self.github and self.folded:
+            print("::endgroup::", flush=True)
+            self.folded = False
+
+    def record(self, record: dict, text: str) -> None:
+        kind = record.get("kind")
+        if not self.github:
+            if text:
+                print(f"{_clock(record)} {text}", flush=True)
+            return
+        if kind == "turn_start":
+            self._unfold()
+            self.turn += 1
+            self.counts, self.problems = {}, []
+            print("", flush=True)
+            print("=" * 78, flush=True)
+            print(f"{_clock(record)}  MESSAGE {self.turn} -- YOU SAID: {record.get('text')!r}", flush=True)
+            print("=" * 78, flush=True)
+            self._fold(f"What her lobes did with message {self.turn} (click to open)")
+            return
+        if kind == "turn_end":
+            self._unfold()
+            reply = record.get("reply") or ""
+            if reply:
+                print(f"{_clock(record)}  MERCY SAID: {reply!r}   ({record.get('ms')} ms)", flush=True)
+            else:
+                print(f"{_clock(record)}  MERCY SAID NOTHING   ({record.get('ms')} ms)", flush=True)
+                print(f"               why: {record.get('blank_cause') or 'no reason recorded'}", flush=True)
+            c = self.counts
+            print(f"               her lobes: {c.get('shared', 0)} shares, {c.get('redid_take', 0)} redos, "
+                  f"{c.get('echo_not_redone', 0)} echoes skipped, {c.get('passed_on', 0)} pass-ons, "
+                  f"{c.get('executive_bid', 0)} bids  (open the fold above to see each one)", flush=True)
+            for problem in self.problems:
+                print(f"               {problem}", flush=True)
+            return
+        if kind:
+            self.counts[kind] = self.counts.get(kind, 0) + 1
+        if not text:
+            return
+        if text.startswith("!!!"):
+            self.problems.append(text)
+        self._fold(f"What her lobes did after message {self.turn} (click to open)" if self.turn
+                   else "Her lobes starting up (click to open)")
+        print(f"{_clock(record)} {text}", flush=True)
+
+
 def main(args: list) -> int:
     everything = "--all" in args
     path = _trace_path(args)
+    show = _Show()
     print(f"Watching {path}  (Ctrl-C to stop)")
     while not path.exists():
         time.sleep(0.2)
@@ -141,9 +206,7 @@ def main(args: list) -> int:
                 record = json.loads(line)
             except json.JSONDecodeError:
                 continue
-            text = _line(record, everything)
-            if text:
-                print(f"{_clock(record)} {text}", flush=True)
+            show.record(record, _line(record, everything))
 
 
 if __name__ == "__main__":
